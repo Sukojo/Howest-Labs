@@ -1,0 +1,87 @@
+filebeat.inputs:
+  - type: filestream
+    id: nginx-access
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+    prospector.scanner.fingerprint.length: 64
+    fields:
+      service.name: nginx
+      project: car-enthusiast-honeypot
+      host_role: web-honeypot
+      log_type: access
+    fields_under_root: true
+
+  - type: filestream
+    id: nginx-error
+    enabled: true
+    paths:
+      - /var/log/nginx/error.log
+    prospector.scanner.fingerprint.length: 64
+    fields:
+      service.name: nginx
+      project: car-enthusiast-honeypot
+      host_role: web-honeypot
+      log_type: error
+    fields_under_root: true
+
+  - type: filestream
+    id: cowrie-json
+    enabled: true
+    paths:
+      - /home/cowrie/cowrie/var/log/cowrie/cowrie.json
+
+    parsers:
+      - ndjson:
+          target: "cowrie"
+          overwrite_keys: true
+          add_error_key: true
+
+    fields:
+      service.name: cowrie
+      service.type: telnet-honeypot
+      project: car-enthusiast-honeypot
+      host_role: honeypot
+      log_type: cowrie
+    fields_under_root: true
+
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+
+setup.ilm.enabled: false
+
+setup.template.name: "group-14-filebeat"
+setup.template.pattern: "group-14-filebeat*"
+setup.template.settings:
+  index.number_of_shards: 1
+
+
+setup.kibana:
+  host: "https://elastic.hp.edu.technet.howest.be:5601"
+  username: "group-14"
+  password: "R%exC9w&NyUtya5"
+  ssl.certificate_authorities: ["/home/moustafa/elastic_http_ca.crt"]
+
+
+output.elasticsearch:
+  hosts: ["https://elastic.hp.edu.technet.howest.be:9200"]
+  username: "group-14"
+  password: "R%exC9w&NyUtya5"
+  ssl.certificate_authorities: ["/home/moustafa/elastic_http_ca.crt"]
+  ssl.verification_mode: certificate
+  index: "group-14-filebeat"
+  preset: balanced
+
+
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  - add_cloud_metadata: ~
+  - add_docker_metadata: ~
+  - add_kubernetes_metadata: ~
+
+
+logging.level: info

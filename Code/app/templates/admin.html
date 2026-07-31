@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Honeypot Control Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.css">
+    <style>
+        .button-delete { background-color: #d33; border-color: #d33; }
+        .button-role { background-color: #9b4dca; border-color: #9b4dca; }
+        .button-status { background-color: #555; border-color: #555; }
+        tr.admin-row { background-color: #f4f4f4; }
+        .status-active { color: #28a745; font-weight: bold; }
+        .status-disabled { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body style="padding: 20px;">
+    <h1>Admin Control</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr class="{{ 'admin-row' if user.role == 'admin' else '' }}">
+                <td><strong>{{ user.username }}</strong></td>
+                <td>{{ user.role.upper() }}</td>
+                <td>
+                    <span class="{{ 'status-active' if user.is_active else 'status-disabled' }}">
+                        {{ 'ENABLED' if user.is_active else 'DISABLED' }}
+                    </span>
+                </td>
+                <td style="display: flex; gap: 10px;">
+                    <form action="/admin/toggle-status/{{ user.id }}" method="post" style="margin:0;">
+                        <button type="submit" class="button button-outline button-status">
+                            {{ 'Disable' if user.is_active else 'Enable' }}
+                        </button>
+                    </form>
+
+                    <form action="/admin/toggle-role/{{ user.id }}" method="post" style="margin:0;">
+                        <button type="submit" class="button button-outline button-role">
+                            {{ 'Demote' if user.role == 'admin' else 'Make Admin' }}
+                        </button>
+                    </form>
+
+                    {% if user.id != current_user.id %}
+                    <form action="/admin/delete/{{ user.id }}" method="post" style="margin:0;" 
+                          onsubmit="return confirm('Really delete this victim?');">
+                        <button type="submit" class="button button-delete">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="/cars" class="button button-clear">Back to Site</a>
+</body>
+</html>

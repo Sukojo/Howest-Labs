@@ -1,0 +1,20 @@
+[Unit]
+Description=Gunicorn serving car-enthusiast
+After=network.target
+
+[Service]
+User=muhammet
+Group=www-data
+WorkingDirectory=/var/www/car-enthusiast/code
+Environment="PATH=/var/www/car-enthusiast/code/.venv/bin"
+NoNewPrivileges=yes # Gets no more than started priveledge
+ProtectHome=yes # Prevents access to home folder
+ProtectSystem=strict # Prevents write except to ReadWritePaths
+ReadWritePaths=/var/www/car-enthusiast/code/ # Place where it may write
+
+
+
+ExecStart=/var/www/car-enthusiast/code/.venv/bin/gunicorn -w 2 -k uvicorn.workers.UvicornWorker app.main:app --bind 127.0.0.1:8000
+
+[Install]
+WantedBy=multi-user.target
