@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini DDoS Launcher</title>
+  <style>
+    body {
+      background-color: #1e1e2f;
+      color: white;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 10px;
+      width: 250px;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #ff4081;
+      color: white;
+      cursor: pointer;
+    }
+    h1 {
+      color: #ff4081;
+    }
+    #packet-log {
+      margin: 20px auto;
+      width: 80%;
+      padding: 10px;
+      background-color: #2a2a3a;
+      border-radius: 5px;
+      font-family: monospace;
+      color: #ff4081;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini DDoS Launcher</h1>
+  <div class="status">Tool is ready. Fill in the form below.</div>
+  <form id="ddosForm">
+    <input type="text" id="target" placeholder="Target IP or Domain" required><br>
+    <input type="number" id="port" placeholder="Port" value="80"><br>
+    <input type="number" id="packets" placeholder="Number of Packets" value="10" min="1" max="1000"><br>
+    <select id="protocol">
+      <option value="UDP">UDP</option>
+      <option value="TCP">TCP</option>
+    </select><br>
+    <button type="submit">Start Attack</button>
+  </form>
+  <div id="packet-log"></div>
+
+  <script>
+    window.formSubmitted = false;
+
+    document.getElementById('ddosForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      window.formSubmitted = true;
+  
+      const target = document.getElementById('target').value;
+      const port = parseInt(document.getElementById('port').value);
+      const packets = parseInt(document.getElementById('packets').value);
+      const protocol = document.getElementById('protocol').value;
+  
+      document.getElementById('packet-log').innerHTML = '';
+      document.querySelector('.status').textContent = 'Launching attack...';
+      document.querySelector('button').disabled = true;
+  
+      // Send attack data
+      const response = await fetch('/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target, port, packets, protocol })
+      });
+  
+      const result = await response.json();
+      if (result.status === "success") {
+        // Start log stream
+        const eventSource = new EventSource('/stream');
+        eventSource.onmessage = function(event) {
+          const logBox = document.getElementById('packet-log');
+          logBox.innerHTML += event.data + "<br>";
+          logBox.scrollTop = logBox.scrollHeight;
+  
+          if (event.data.includes("Attack completed")) {
+            document.querySelector('.status').textContent = 'Attack completed';
+            document.querySelector('button').disabled = false;
+            eventSource.close();
+          }
+        };
+      } else {
+        document.querySelector('.status').textContent = result.message;
+        document.querySelector('button').disabled = false;
+      }
+    });
+  </script>
+  
+</body>
+</html>

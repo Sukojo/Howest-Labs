@@ -1,0 +1,11 @@
+#install these packages by running the following command in your venv
+# py -m pip install -r requirements.txt
+paramiko
+scapy
+sqlmap
+send2trash
+python-nmap
+beautifulsoup4
+flask
+pycryptodome
+pillow

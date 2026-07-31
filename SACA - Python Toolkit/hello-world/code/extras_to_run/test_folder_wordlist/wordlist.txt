@@ -1,0 +1,8 @@
+123456
+password
+admin
+letmein
+root
+test123
+kali
+mypassword
