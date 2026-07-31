@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .avatar-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #9b4dca; margin-bottom: 15px; }
+        .alert-error { color: #D8000C; background-color: #FFBABA; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+        .alert-success { color: #4F8A10; background-color: #DFF2BF; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="button button-outline" href="/cars">← Back to Feed</a>
+        <h1 style="margin-top: 20px;">Profile Settings</h1>
+        
+        {% if error %}
+            <div class="alert-error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+            <div class="alert-success">{{ success }}</div>
+        {% endif %}
+
+        <div class="card" style="text-align: center;">
+            <img src="{{ current_user.avatar_url }}" alt="Avatar" class="avatar-img">
+            <form action="/profile/update" method="post" enctype="multipart/form-data">
+                <label>Change Avatar</label>
+                <input type="file" name="avatar" accept="image/*" style="margin-bottom: 10px;">
+                <br>
+                <button type="submit" class="button-small">Upload New Avatar</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Change Username</h3>
+            <form action="/profile/username" method="post">
+                <label>New Username</label>
+                <input type="text" name="new_username" value="{{ current_user.username }}" required>
+                <button type="submit">Update Username</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Change Password</h3>
+            <p><small>For security purposes, changing your password will log you out.</small></p>
+            <form action="/profile/password" method="post">
+                <label>Current Password</label>
+                <input type="password" name="current_password" required>
+                
+                <label>New Password</label>
+                <input type="password" name="new_password" required>
+                
+                <label>Confirm New Password</label>
+                <input type="password" name="confirm_password" required>
+                
+                <button type="submit" class="button-outline">Update Password</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

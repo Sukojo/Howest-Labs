@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Enthusiast Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Profile & Header Section */
+        .profile-section { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin-bottom: 30px; 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .avatar-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #9b4dca; }
+        
+        /* The Grid Fix: This ensures all cars show up correctly */
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        /* Responsive adjustment for mobile */
+        @media (max-width: 600px) {
+            .car-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Car Card Styling */
+        .car-card { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 20px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .car-image { 
+            width: 100%; 
+            height: 250px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            margin-bottom: 15px;
+        }
+
+        /* Comments Section */
+        .comment-section {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: auto; /* Pushes comment area to bottom of card */
+        }
+        .comment-box { 
+            background: #fff; 
+            padding: 8px; 
+            border-radius: 6px; 
+            margin-bottom: 8px; 
+            border-left: 3px solid #9b4dca;
+            font-size: 1.4rem;
+        }
+        .user-tag { font-weight: bold; color: #9b4dca; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="profile-section">
+            <img src="{{ current_user.avatar_url }}" alt="Avatar" class="avatar-img">
+            <div>
+                <h4>Hello, <strong>{{ current_user.username }}</strong>!</h4>
+                <a class="button button-small button-outline" href="/profile">⚙️ Edit Profile</a>
+            </div>
+            <div style="margin-left: auto;">
+                {% if current_user.role == 'admin' %}
+                    <a class="button button-outline" href="/admin/dashboard">Admin Panel</a>
+                {% endif %}
+                <a class="button button-clear" href="/logout">Logout</a>
+            </div>
+        </div>
+
+        <h1>🚗 Community Feed</h1>
+        <p>Explore the rarest captures from our global community.</p>
+        <hr>
+
+        <div class="car-grid">
+            {% for car in cars %}
+            <div class="car-card">
+                <img src="{{ car.image_url }}" 
+                     class="car-image" 
+                     onerror="this.src='https://via.placeholder.com/800x450?text=Car+Image+Unavailable'">
+                
+                <h3>{{ car.name }}</h3>
+                <p><i>{{ car.description }}</i></p>
+                
+                <div class="comment-section">
+                    <h6>Comments</h6>
+                    {% if car.comments %}
+                        {% for comment in car.comments %}
+                        <div class="comment-box">
+                            <span class="user-tag">{{ comment.user.username }}:</span> {{ comment.text }}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="font-size: 1.2rem; color: #888;">No comments yet.</p>
+                    {% endif %}
+
+                    <form action="/comment/{{ car.id }}" method="post" style="margin-top:15px; margin-bottom:0;">
+                        <div style="display: flex; gap: 5px;">
+                            <input type="text" name="text" placeholder="Add a comment..." required style="margin-bottom:0;">
+                            <button type="submit" class="button-small">Post</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <footer style="margin-top: 50px; text-align: center; color: #999;">
+            <p><small>© 2026 Secure Car Enthusiast Environment | Status: {{ 'Encrypted' if current_user.is_active else 'ReadOnly' }}</small></p>
+        </footer>
+    </div>
+</body>
+</html>

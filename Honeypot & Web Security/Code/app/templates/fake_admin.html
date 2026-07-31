@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Portal - Authorized Personnel Only</title>
+    <style>
+        body { background-color: #222; color: #0f0; font-family: monospace; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .box { border: 1px solid #0f0; padding: 30px; text-align: center; }
+        input { background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px; margin: 10px; width: 80%; }
+        button { background: #0f0; color: #000; padding: 10px 20px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>SYSTEM ADMINISTRATION</h2>
+        <p>Warning: All access is monitored.</p>
+        {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+        <form action="/admin/login" method="post">
+            <input type="text" name="username" placeholder="Admin ID"><br>
+            <input type="password" name="password" placeholder="Passcode"><br>
+            <button type="submit">AUTHENTICATE</button>
+        </form>
+    </div>
+</body>
+</html>

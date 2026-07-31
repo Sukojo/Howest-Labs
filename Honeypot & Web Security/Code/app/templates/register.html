@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | CarHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.css">
+    <style>
+        body { 
+            font-family: sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: #f4f7f6; 
+        }
+        .register-card { 
+            background: white; 
+            padding: 3rem; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 350px; 
+        }
+        .error-msg {
+            background: #fff0f0;
+            color: #d33;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #fabdbd;
+        }
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <h2 style="text-align: center; margin-bottom: 30px;">🏎️ Join the Hub</h2>
+
+        {% if error %}
+            <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form action="/register" method="post">
+            <label for="username">Choose Username</label>
+            <input type="text" id="username" name="username" required placeholder="e.g. SkylineR34">
+            
+            <label for="password">Create Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+            
+            <button type="submit" class="button" style="width: 100%; margin-top: 10px;">Create Account</button>
+        </form>
+        
+        <div class="info-text">
+            Already a member? <a href="/login">Log in here</a>
+        </div>
+    </div>
+</body>
+</html>
